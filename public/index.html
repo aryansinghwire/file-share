@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>File Share</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>File Share</h1>
+      <p class="subtitle">Files available on this network</p>
+
+      <table id="fileTable">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Size</th>
+            <th>Modified</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <script>
+      async function loadFiles() {
+        const res = await fetch("/api/list");
+        const data = await res.json();
+        const tbody = document.querySelector("#fileTable tbody");
+
+        data.forEach((item) => {
+          const tr = document.createElement("tr");
+
+          const nameCell = document.createElement("td");
+          if (item.isDir) {
+            nameCell.innerHTML = `📁 ${item.name}`;
+          } else {
+            nameCell.innerHTML = `<a href="/files/${encodeURIComponent(
+              item.name
+            )}" download>📄 ${item.name}</a>`;
+          }
+
+          const sizeCell = document.createElement("td");
+          sizeCell.textContent = item.isDir ? "-" : formatSize(item.size);
+
+          const modCell = document.createElement("td");
+          modCell.textContent = new Date(item.modified).toLocaleString();
+
+          tr.appendChild(nameCell);
+          tr.appendChild(sizeCell);
+          tr.appendChild(modCell);
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      function formatSize(bytes) {
+        if (!bytes) return "0 B";
+        const units = ["B", "KB", "MB", "GB"];
+        let i = Math.floor(Math.log(bytes) / Math.log(1024));
+        return (bytes / Math.pow(1024, i)).toFixed(1) + " " + units[i];
+      }
+
+      loadFiles();
+    </script>
+  </body>
+</html>
