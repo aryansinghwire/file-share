@@ -7,13 +7,9 @@ const app = express();
 const PORT = 3000;
 const SHARE_DIR = path.join(__dirname, "shared");
 
-// Serve UI files
 app.use("/", express.static(path.join(__dirname, "public")));
-
-// Serve actual shared files
 app.use("/files", express.static(SHARE_DIR));
 
-// API endpoint: returns JSON list of files
 app.get("/api/list", async (req, res) => {
   try {
     const items = await fs.readdir(SHARE_DIR, { withFileTypes: true });
